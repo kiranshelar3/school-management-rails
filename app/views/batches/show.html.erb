@@ -1,0 +1,73 @@
+<h1><%= @batch.name %></h1>
+
+<p>
+  <strong>Course:</strong> <%= link_to @course.name, school_course_path(@school, @course) %><br>
+  <strong>Dates:</strong> <%= @batch.start_date %> → <%= @batch.end_date || "Ongoing" %>
+</p>
+
+<% if current_user.student? %>
+  <% enrollment = @batch.enrollments.find_by(user: current_user) %>
+  <% if enrollment %>
+    <% if enrollment.approved? %>
+      <div class="alert alert-success">
+        <strong>You are enrolled!</strong> Progress: <%= enrollment.progress %>%
+      </div>
+    <% elsif enrollment.pending? %>
+      <div class="alert alert-info">Your enrollment request is pending approval.</div>
+    <% else %>
+      <div class="alert alert-danger">Your enrollment was denied.</div>
+    <% end %>
+  <% else %>
+    <%= link_to 'Request to Enroll', new_school_course_batch_enrollment_path(@school, @course, @batch), class: "btn btn-primary" %>
+  <% end %>
+<% end %>
+
+<hr>
+
+<h3>Approved Classmates (<%= @batch.enrollments.approved.count %>)</h3>
+<% if @batch.enrollments.approved.any? %>
+  <ul class="list-group">
+    <% @batch.enrollments.approved.includes(:user).each do |enrollment| %>
+      <li class="list-group-item">
+        <strong><%= enrollment.user.name %></strong> (<%= enrollment.user.email %>)
+        <span class="float-end">Progress: <%= enrollment.progress %>%</span>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p><em>No approved students yet.</em></p>
+<% end %>
+
+<% if current_user&.admin? || (current_user&.school_admin? && current_user.school == @school) %>
+  <hr>
+  <h4>Pending Requests (<%= @batch.enrollments.pending.count %>)</h4>
+  <% if @batch.enrollments.pending.any? %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @batch.enrollments.pending.includes(:user).each do |enrollment| %>
+          <tr>
+            <td><%= enrollment.user.name %> (<%= enrollment.user.email %>)</td>
+            <td>
+              <%= link_to 'Approve', approve_enrollment_school_course_batch_path(@school, @course, @batch, enrollment_id: enrollment.id),
+                data: { turbo_method: :patch }, class: "btn btn-sm btn-success" %>
+
+            <%= link_to 'Deny', deny_enrollment_school_course_batch_path(@school, @course, @batch, enrollment_id: enrollment.id),
+                data: { turbo_method: :patch }, class: "btn btn-sm btn-danger" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p><em>No pending requests.</em></p>
+  <% end %>
+<% end %>
+
+<hr>
+<%= link_to '← Back to Batches', school_course_batches_path(@school, @course), class: "btn btn-secondary" %>

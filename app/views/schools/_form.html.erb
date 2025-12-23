@@ -1,0 +1,27 @@
+<%= form_with model: school, local: true do |f| %>
+
+  <% if school.errors.any? %>
+    <div class="alert alert-danger">
+      <h4><%= pluralize(school.errors.count, "error") %> prevented this school from being saved:</h4>
+      <ul>
+        <% school.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="form-group mb-3">
+    <%= f.label :name %>
+    <%= f.text_field :name, class: "form-control", placeholder: "Enter school name" %>
+  </div>
+
+  <div class="form-group mb-3">
+    <%= f.label :address %>
+    <%= f.text_area :address, rows: 4, class: "form-control", placeholder: "Enter full address" %>
+  </div>
+
+  <div class="actions">
+    <%= f.submit 'Save School', class: "btn btn-success" %>
+  </div>
+<% end %>

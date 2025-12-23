@@ -1,0 +1,14 @@
+<h1>Request to Join <%= @batch.name %></h1>
+
+<p>You are requesting to enroll in:</p>
+<ul>
+  <li><strong>Batch:</strong> <%= @batch.name %></li>
+  <li><strong>Course:</strong> <%= @course.name %></li>
+  <li><strong>School:</strong> <%= @school.name %></li>
+</ul>
+
+<%= form_with model: [@school, @course, @batch, @enrollment], local: true do |f| %>
+  <p>Click confirm to send your enrollment request.</p>
+  <%= f.submit "Confirm Request", class: "btn btn-success" %>
+  <%= link_to 'Cancel', school_course_batch_path(@school, @course, @batch), class: "btn btn-secondary ms-2" %>
+<% end %>

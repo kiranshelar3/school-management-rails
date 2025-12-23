@@ -1,0 +1,22 @@
+<h1>Assign School Admin for <%= @school.name %></h1>
+
+<p>Use an existing user's email or create a new one.</p>
+
+<%= form_with model: [:school, @user], url: school_school_admins_path(@school), local: true do |f| %>
+  <div class="mb-3">
+    <%= f.label :name %>
+    <%= f.text_field :name, class: "form-control", placeholder: "Full name (optional if user exists)" %>
+  </div>
+
+  <div class="mb-3">
+    <%= f.label :email %>
+    <%= f.email_field :email, class: "form-control", required: true, placeholder: "user@example.com" %>
+    <div class="form-text">
+      If user exists → will assign role.<br>
+      If not → will create new user with password: <strong>password</strong>
+    </div>
+  </div>
+
+  <%= f.submit "Assign as School Admin", class: "btn btn-success" %>
+  <%= link_to 'Cancel', @school, class: "btn btn-secondary ms-2" %>
+<% end %>

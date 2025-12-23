@@ -1,0 +1,25 @@
+<%= form_with model: [@school, @course], local: true do |f| %>
+  <% if @course.errors.any? %>
+    <div class="alert alert-danger">
+      <h5><%= pluralize(@course.errors.count, "error") %></h5>
+      <ul>
+        <% @course.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="mb-3">
+    <%= f.label :name %>
+    <%= f.text_field :name, class: "form-control" %>
+  </div>
+
+  <div class="mb-3">
+    <%= f.label :description %>
+    <%= f.text_area :description, rows: 5, class: "form-control" %>
+  </div>
+
+  <%= f.submit "Save Course", class: "btn btn-success" %>
+  <%= link_to 'Cancel', school_courses_path(@school), class: "btn btn-secondary ms-2" %>
+<% end %>

@@ -1,0 +1,33 @@
+# See https://docs.github.com/en/get-started/git-basics/ignoring-files for more about ignoring files.
+
+# dependencies
+/.bundle
+/.ruby-version
+Gemfile.lock
+/storage/
+tmp/
+
+# Ignore macOS files
+.DS_Store
+
+# Ignore Rails logs
+log/*.log
+
+# Ignore SQLite database (since you're using default SQLite)
+db/*.sqlite3
+db/*.sqlite3-journal
+
+# Ignore environment-specific files
+.env
+
+# Ignore node_modules if you added JS
+node_modules/
+
+# Ignore coverage reports
+coverage/
+
+# Ignore tmp files
+tmp/
+
+# Ignore .rbenv-version
+.rbenv-version

@@ -1,0 +1,42 @@
+<h1>Batches for <%= @course.name %> (<%= @school.name %>)</h1>
+
+<%= link_to '← Back to Course', school_course_path(@school, @course), class: "btn btn-secondary mb-3" %>
+
+<% if current_user&.admin? || (current_user&.school_admin? && current_user.school == @school) %>
+  <%= link_to 'Add New Batch', new_school_course_batch_path(@school, @course), class: "btn btn-success mb-3" %>
+<% end %>
+
+<% if @batches.any? %>
+  <table class="table table-striped table-hover">
+    <thead class="table-dark">
+      <tr>
+        <th>Batch Name</th>
+        <th>Start Date</th>
+        <th>End Date</th>
+        <th>Students</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @batches.each do |batch| %>
+        <tr>
+          <td><%= link_to batch.name, school_course_batch_path(@school, @course, batch) %></td>
+          <td><%= batch.start_date %></td>
+          <td><%= batch.end_date || "—" %></td>
+          <td><%= batch.enrollments.approved.count rescue 0 %></td>
+          <td>
+            <%= link_to 'View', school_course_batch_path(@school, @course, batch), class: "btn btn-sm btn-info" %>
+            <% if current_user&.admin? || (current_user&.school_admin? && current_user.school == @school) %>
+              <%= link_to 'Edit', edit_school_course_batch_path(@school, @course, batch), class: "btn btn-sm btn-warning" %>
+              <%= link_to 'Delete', school_course_batch_path(@school, @course, batch),
+                          data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' },
+                          class: "btn btn-sm btn-danger" %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p><em>No batches yet.</em></p>
+<% end %>

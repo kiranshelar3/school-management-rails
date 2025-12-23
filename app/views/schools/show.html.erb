@@ -1,0 +1,136 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1><%= @school.name %></h1>
+
+  <div>
+    <% if current_user %>
+      <span class="me-3 text-muted">
+        Logged in as <strong><%= current_user.name || current_user.email %></strong>
+        <% if current_user.admin? %>
+          <span class="badge bg-danger">Admin</span>
+        <% elsif current_user.school_admin? %>
+          <span class="badge bg-primary">School Admin</span>
+        <% elsif current_user.student? %>
+          <span class="badge bg-success">Student</span>
+        <% end %>
+      </span>
+      <%= link_to 'Logout', destroy_user_session_path, data: { turbo_method: :delete }, class: "btn btn-outline-secondary btn-sm" %>
+    <% else %>
+      <%= link_to 'Login', new_user_session_path, class: "btn btn-primary" %>
+      <%= link_to 'Sign Up', new_user_registration_path, class: "btn btn-outline-primary ms-2" %>
+    <% end %>
+  </div>
+</div>
+
+
+<p>
+  <strong>Address:</strong><br>
+  <%= @school.address.presence || "No address provided" %>
+</p>
+
+<h3>School Admin</h3>
+<% school_admins = @school.users.select(&:school_admin?) %>
+<% if school_admins.any? %>
+  <ul class="list-unstyled">
+    <% school_admins.each do |admin| %>
+      <li><strong><%= admin.name %></strong> (<%= admin.email %>)</li>
+    <% end %>
+  </ul>
+<% else %>
+  <p><em>No School Admin assigned yet.</em></p>
+<% end %>
+
+<h3>Courses in this School</h3>
+<% if @school.courses.any? %>
+  <ul class="list-unstyled">
+    <% @school.courses.each do |course| %>
+      <li>
+        <%= link_to course.name, school_course_path(@school, course) %>
+        <small class="text-muted">
+          (<%= course.batches.count %> <%= 'batch'.pluralize(course.batches.count) %>)
+        </small>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p><em>No courses created yet.</em></p>
+<% end %>
+
+<hr>
+
+<% if current_user&.student? && current_user.school == @school %>
+  <h3>Available Batches for Enrollment</h3>
+  <p>Here are the current batches you can request to join:</p>
+
+  <% if @school.courses.any? %>
+    <% @school.courses.each do |course| %>
+      <% if course.batches.any? %>
+        <h5><%= course.name %></h5>
+        <ul class="list-group mb-4">
+          <% course.batches.each do |batch| %>
+            <% enrollment = batch.enrollments.find_by(user: current_user) %>
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <strong><%= batch.name %></strong><br>
+                <small class="text-muted">
+                  <%= batch.start_date %> → <%= batch.end_date || "Ongoing" %>
+                  • <%= batch.enrollments.approved.count %> students enrolled
+                </small>
+              </div>
+
+              <div>
+                <% if enrollment %>
+                  <% if enrollment.approved? %>
+                    <span class="badge bg-success">Enrolled</span>
+                  <% elsif enrollment.pending? %>
+                    <span class="badge bg-warning">Pending Approval</span>
+                  <% else %>
+                    <span class="badge bg-danger">Denied</span>
+                  <% end %>
+                <% else %>
+                  <%= link_to 'Request to Enroll',
+                              new_school_course_batch_enrollment_path(@school, course, batch),
+                              class: "btn btn-primary btn-sm" %>
+                <% end %>
+              </div>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    <% end %>
+  <% else %>
+    <p><em>No batches available for enrollment at this time.</em></p>
+  <% end %>
+<% end %>
+
+
+<div class="mt-4">
+  <%= link_to 'Back to All Schools', schools_path, class: "btn btn-secondary me-2" %>
+
+  <% if current_user&.admin? || (current_user&.school_admin? && current_user.school == @school) %>
+    <%= link_to 'Edit School', edit_school_path(@school), class: "btn btn-warning me-2" %>
+    <hr>
+    <h4>Manage Courses</h4>
+    <%= link_to 'View All Courses', school_courses_path(@school), class: "btn btn-info me-2" %>
+    <%= link_to 'Add New Course', new_school_course_path(@school), class: "btn btn-success" %>
+    
+    <hr>
+    <h4>Quick Batch Management</h4>
+    <p>Select a course below to manage its batches:</p>
+    <% @school.courses.each do |course| %>
+      <div class="mb-2">
+        <strong><%= course.name %></strong>:
+        <%= link_to 'View Batches', school_course_batches_path(@school, course), class: "btn btn-sm btn-info me-1" %>
+        <%= link_to 'Add Batch', new_school_course_batch_path(@school, course), class: "btn btn-sm btn-success" %>
+      </div>
+    <% end %>
+
+  <% end %>
+
+  <% if current_user&.admin? %>
+    <hr>
+    <%= link_to 'Delete School', school_path(@school),
+                data: { turbo_method: :delete, turbo_confirm: 'Are you sure you want to permanently delete this school and all its data?' },
+                class: "btn btn-danger" %>
+  <% end %>
+</div>
+
